@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="nl" class="no-js">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spelletjes | Sint-Team-Almere</title>
+  <meta name="description" content="Sinterklaasspelletjes voor kinderen: pepernoten vangen, Sint-memory en de Sinterklaasquiz.">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container nav">
+      <a href="index.html" class="brand">
+        <img src="logo.png" alt="Logo Sint-Team-Almere">
+        <span>Sint-Team-Almere</span>
+      </a>
+      <button class="menu-toggle" aria-label="Menu openen" aria-expanded="false"><span></span></button>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="index.html#diensten">Wat we doen</a></li>
+        <li><a href="index.html#galerij">Foto's</a></li>
+        <li><a href="spelletjes.html" class="active">Spelletjes</a></li>
+        <li><a href="over-ons.html">Over ons</a></li>
+        <li><a href="index.html#contact" class="nav-cta">Contact</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- ===== Paginakop ===== -->
+  <section class="page-hero">
+    <div class="fall-layer" aria-hidden="true"></div>
+    <div class="container content">
+      <p class="hero-kicker">Voor alle kinderen</p>
+      <h1 data-split>Spelletjes van de Sint</h1>
+      <p class="reveal" data-delay="500">Wachten op pakjesavond duurt lang. Gelukkig hebben de Pieten een paar spelletjes voor je klaargezet!</p>
+      <div class="game-tabs reveal" data-delay="700" role="tablist">
+        <a href="#vangen" class="game-tab">🍪 Pepernoten vangen</a>
+        <a href="#memory" class="game-tab">🃏 Sint-memory</a>
+        <a href="#quiz" class="game-tab">❓ Sinterklaasquiz</a>
+      </div>
+    </div>
+    <div class="waves" aria-hidden="true" style="height:90px">
+      <svg class="wave-back" viewBox="0 0 2880 130" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <path fill="#f5c542" d="M0 70 Q 180 30 360 70 T 720 70 T 1080 70 T 1440 70 T 1800 70 T 2160 70 T 2520 70 T 2880 70 V130 H0 Z"/>
+      </svg>
+      <svg class="wave-front" viewBox="0 0 2880 130" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <path fill="#fff7e6" d="M0 90 Q 240 55 480 90 T 960 90 T 1440 90 T 1920 90 T 2400 90 T 2880 90 V130 H0 Z"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ===== Spel 1: Pepernoten vangen ===== -->
+  <section id="vangen" class="game-section">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Spel 1</span>
+        <h2>Pepernoten vangen</h2>
+        <p>Beweeg de zak van Piet met je muis, je vinger of de pijltjestoetsen. Vang zoveel mogelijk pepernoten in 30 seconden. Een gouden munt is 5 punten waard, maar pas op voor de rommel van de Pieten!</p>
+      </div>
+
+      <div class="game-card reveal zoom">
+        <div class="game-bar">
+          <div class="stat"><small>Punten</small><b id="catch-score">0</b></div>
+          <div class="stat"><small>Tijd</small><b id="catch-time">30</b></div>
+          <div class="stat"><small>Record</small><b id="catch-best">0</b></div>
+        </div>
+        <div class="catch-wrap">
+          <canvas id="catch-canvas" width="800" height="480" aria-label="Pepernoten vangen speelveld"></canvas>
+          <div class="game-overlay" id="catch-overlay">
+            <div>
+              <div class="overlay-emoji">🎁</div>
+              <h3 id="catch-title">Klaar om te vangen?</h3>
+              <p id="catch-text">Pepernoot = 1 punt · 🪙 gouden munt = 5 punten · 🧦 sok = 3 punten eraf</p>
+              <button class="btn" id="catch-start">▶ Start het spel</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Spel 2: Memory ===== -->
+  <svg class="divider" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path fill="#7a0c12" d="M0 60 V30 Q 360 0 720 30 T 1440 30 V60 Z"/></svg>
+  <section id="memory" class="dark game-section" style="padding-top:4rem">
+    <div class="container" style="position:relative">
+      <div class="section-head reveal">
+        <span class="eyebrow">Spel 2</span>
+        <h2>Sint-memory</h2>
+        <p>Draai steeds twee kaartjes om en zoek de paren. Lukt het je in zo weinig mogelijk beurten?</p>
+      </div>
+
+      <div class="memory-bar reveal">
+        <div class="stat light"><small>Beurten</small><b id="mem-moves">0</b></div>
+        <div class="stat light"><small>Paren</small><b id="mem-pairs">0/8</b></div>
+        <div class="stat light"><small>Record</small><b id="mem-best">–</b></div>
+        <button class="btn" id="mem-restart">↻ Opnieuw</button>
+      </div>
+      <div class="memory-grid reveal zoom" id="memory-grid"></div>
+      <div class="memory-win" id="memory-win" role="status">
+        <div class="overlay-emoji">🎉</div>
+        <h3>Super gedaan!</h3>
+        <p id="mem-win-text"></p>
+        <button class="btn" id="mem-again">Nog een keer</button>
+      </div>
+    </div>
+  </section>
+  <svg class="divider" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true" style="transform:scaleY(-1)"><path fill="#7a0c12" d="M0 60 V30 Q 360 0 720 30 T 1440 30 V60 Z"/></svg>
+
+  <!-- ===== Spel 3: Quiz ===== -->
+  <section id="quiz" class="game-section" style="padding-top:3rem">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Spel 3</span>
+        <h2>De Sinterklaasquiz</h2>
+        <p>Weet jij alles over Sinterklaas? Beantwoord de vragen en kijk hoeveel je er goed hebt.</p>
+      </div>
+
+      <div class="quiz-card reveal zoom" id="quiz-card">
+        <div class="quiz-progress"><div class="quiz-progress-bar" id="quiz-bar"></div></div>
+        <p class="quiz-count" id="quiz-count"></p>
+        <h3 class="quiz-question" id="quiz-question"></h3>
+        <div class="quiz-answers" id="quiz-answers"></div>
+        <p class="quiz-feedback" id="quiz-feedback" aria-live="polite"></p>
+        <button class="btn btn-rood quiz-next" id="quiz-next">Volgende vraag →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CTA ===== -->
+  <section class="cta-band">
+    <div class="container reveal zoom">
+      <h2>Wil je de Sint in het echt ontmoeten?</h2>
+      <p>Vraag papa of mama om ons een berichtje te sturen!</p>
+      <a href="index.html#contact" class="btn btn-rood">🎁 Neem contact op</a>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <img src="logo.png" alt="Logo Sint-Team-Almere">
+          <div><b>Sint-Team-Almere</b>Sinterklaasbezoeken in Almere en omgeving</div>
+        </div>
+        <nav class="footer-links">
+          <a href="index.html">Home</a>
+          <a href="index.html#diensten">Wat we doen</a>
+          <a href="spelletjes.html">Spelletjes</a>
+          <a href="over-ons.html">Over ons</a>
+          <a href="index.html#contact">Contact</a>
+        </nav>
+      </div>
+      <p class="copy">© <span data-year>2026</span> Sint-Team-Almere</p>
+    </div>
+  </footer>
+
+  <div class="confetti-layer" id="confetti" aria-hidden="true"></div>
+  <button class="to-top" aria-label="Terug naar boven">↑</button>
+
+  <script src="script.js"></script>
+  <script src="spelletjes.js"></script>
+</body>
+</html>
