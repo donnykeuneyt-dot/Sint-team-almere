@@ -5,13 +5,111 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Spelletjes | Sint-Team-Almere</title>
   <meta name="description" content="Sinterklaasspelletjes voor kinderen: pepernoten vangen, Sint-memory en de Sinterklaasquiz.">
+  <meta name="theme-color" content="#7a0c12">
   <link rel="icon" type="image/png" href="favicon.png">
+  <script>
+    /* Openingsanimatie alleen bij het eerste bezoek, overgang bij het wisselen van pagina */
+    (function () {
+      var d = document.documentElement, s;
+      try { s = window.sessionStorage; } catch (e) {}
+      var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (s && !calm) {
+        if (s.getItem("sta-nav") === "1") { d.classList.add("arrive"); s.removeItem("sta-nav"); }
+        else if (!s.getItem("sta-intro")) { d.classList.add("show-intro"); }
+      }
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="sint-paard" viewBox="0 0 220 200">
+        <g>
+          <animateTransform attributeName="transform" type="translate" values="0 0;0 -6;0 0" dur="0.5s" repeatCount="indefinite"/>
+          <!-- staart -->
+          <path d="M48 110 Q20 112 16 150 Q30 140 34 152 Q40 132 54 122 Z" fill="currentColor">
+            <animateTransform attributeName="transform" type="rotate" values="-6 50 114;8 50 114;-6 50 114" dur="0.5s" repeatCount="indefinite"/>
+          </path>
+          <!-- achterbenen -->
+          <g transform="translate(66 128)"><g>
+            <animateTransform attributeName="transform" type="rotate" values="28;-24;28" dur="0.5s" repeatCount="indefinite"/>
+            <rect x="-5" y="-4" width="11" height="52" rx="5" fill="currentColor"/>
+          </g></g>
+          <g transform="translate(78 130)"><g>
+            <animateTransform attributeName="transform" type="rotate" values="-24;28;-24" dur="0.5s" repeatCount="indefinite"/>
+            <rect x="-5" y="-4" width="11" height="52" rx="5" fill="currentColor"/>
+          </g></g>
+          <!-- voorbenen -->
+          <g transform="translate(134 128)"><g>
+            <animateTransform attributeName="transform" type="rotate" values="-30;22;-30" dur="0.5s" repeatCount="indefinite"/>
+            <rect x="-5" y="-4" width="11" height="52" rx="5" fill="currentColor"/>
+          </g></g>
+          <g transform="translate(146 126)"><g>
+            <animateTransform attributeName="transform" type="rotate" values="22;-30;22" dur="0.5s" repeatCount="indefinite"/>
+            <rect x="-5" y="-4" width="11" height="52" rx="5" fill="currentColor"/>
+          </g></g>
+          <!-- lijf, hals en hoofd -->
+          <ellipse cx="104" cy="118" rx="58" ry="25" fill="currentColor"/>
+          <path d="M138 112 L156 70 Q164 60 174 66 L162 124 Z" fill="currentColor"/>
+          <path d="M156 66 Q170 56 186 66 L200 82 Q198 92 186 90 L166 82 Z" fill="currentColor"/>
+          <path d="M162 62 L165 48 L172 61 Z" fill="currentColor"/>
+          <path d="M146 80 Q152 64 164 62 L150 106 Z" fill="currentColor"/>
+          <!-- zadeldekje -->
+          <path d="M84 98 Q104 92 124 98 L122 112 Q104 116 86 112 Z" fill="#b3121b"/>
+          <!-- Sinterklaas -->
+          <path d="M86 70 Q60 80 54 106 Q70 98 88 96 Z" fill="#b3121b">
+            <animateTransform attributeName="transform" type="skewX" values="0;-8;0" dur="0.5s" repeatCount="indefinite"/>
+          </path>
+          <path d="M84 100 Q80 68 98 56 L112 56 Q128 70 124 102 Z" fill="currentColor"/>
+          <path d="M100 98 L112 132 L121 129 L111 96 Z" fill="currentColor"/>
+          <circle cx="105" cy="48" r="9.5" fill="currentColor"/>
+          <path d="M97 51 Q104 76 116 52 Z" fill="currentColor"/>
+          <path d="M95.5 42 L105 16 L115 42 Z" fill="currentColor" stroke="#f5c542" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M105 22 V40 M99 31 H111" stroke="#f5c542" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="124" y1="118" x2="133" y2="22" stroke="#f5c542" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M133 22 Q134 10 144 12 Q150 16 146 22" fill="none" stroke="#f5c542" stroke-width="3.5" stroke-linecap="round"/>
+        </g>
+      </symbol>
+      <symbol id="piet-zwaai" viewBox="0 0 90 110">
+        <path d="M14 110 Q16 74 45 70 Q74 74 76 110 Z" fill="currentColor"/>
+        <ellipse cx="45" cy="70" rx="19" ry="6" fill="#fff7e6"/>
+        <circle cx="45" cy="52" r="15" fill="currentColor"/>
+        <path d="M24 42 Q26 22 46 22 Q66 22 68 42 Q46 48 24 42 Z" fill="currentColor"/>
+        <ellipse cx="46" cy="42" rx="23" ry="6" fill="currentColor"/>
+        <path d="M58 30 Q72 14 86 6 Q80 22 64 36 Z" fill="#f5c542">
+          <animateTransform attributeName="transform" type="rotate" values="0 60 34;-10 60 34;0 60 34" dur="1.2s" repeatCount="indefinite"/>
+        </path>
+        <g>
+          <animateTransform attributeName="transform" type="rotate" values="-25 68 80;20 68 80;-25 68 80" dur="0.7s" repeatCount="indefinite"/>
+          <path d="M64 82 L80 48 L88 52 L72 86 Z" fill="currentColor"/>
+          <circle cx="84" cy="46" r="7" fill="#fff7e6"/>
+        </g>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- Openingsanimatie -->
+  <div class="intro" aria-hidden="true">
+    <div class="intro-curtain left"></div>
+    <div class="intro-curtain right"></div>
+    <div class="intro-stage">
+      <div class="intro-moon"></div>
+      <svg class="intro-rider"><use href="#sint-paard"/></svg>
+      <img class="intro-logo" src="logo.png" alt="">
+      <p class="intro-text">Hoor de wind waait door de bomen…</p>
+      <button class="intro-skip" type="button">Overslaan →</button>
+    </div>
+  </div>
+  <!-- Overgang tussen pagina's -->
+  <div class="wipe" aria-hidden="true">
+    <div class="wipe-gold"></div>
+    <div class="wipe-red"><img src="logo.png" alt=""></div>
+  </div>
 
   <header class="site-header">
     <div class="container nav">
@@ -22,11 +120,13 @@
       <button class="menu-toggle" aria-label="Menu openen" aria-expanded="false"><span></span></button>
       <ul class="nav-links">
         <li><a href="index.html">Home</a></li>
-        <li><a href="index.html#diensten">Wat we doen</a></li>
-        <li><a href="index.html#galerij">Foto's</a></li>
+        <li><a href="fotos.html">Foto's</a></li>
         <li><a href="spelletjes.html" class="active">Spelletjes</a></li>
+        <li><a href="brief.html">Brief aan Sint</a></li>
         <li><a href="over-ons.html">Over ons</a></li>
         <li><a href="index.html#contact" class="nav-cta">Contact</a></li>
+        <li class="login-item" hidden><button class="login-btn" type="button"><span class="g-dot">G</span> Inloggen</button></li>
+        <li class="user-item" hidden><button class="user-chip" type="button" aria-haspopup="true"><img alt=""><span></span></button><div class="user-menu"><p class="user-hello"></p><button class="logout-btn" type="button">Uitloggen</button></div></li>
       </ul>
     </div>
   </header>
@@ -140,6 +240,24 @@
     </div>
   </section>
 
+  <!-- Sinterklaas rijdt over de daken -->
+  <div class="daken" aria-hidden="true">
+    <div class="daken-moon"></div>
+    <div class="daken-stars"></div>
+    <svg class="daken-rider"><use href="#sint-paard"/></svg>
+    <div class="daken-piet"><svg><use href="#piet-zwaai"/></svg></div>
+    <svg class="daken-roofs" viewBox="0 0 1440 120" preserveAspectRatio="none">
+      <path fill="#3d0609" d="M0 120 V70 L40 70 L80 38 L120 70 L150 70 L150 52 L210 52 L210 70 L240 70 L290 30 L340 70 L380 70 L380 46 L440 46 L470 18 L500 46 L560 46 L560 70 L600 70 L640 40 L680 70 L720 70 L720 50 L800 50 L800 70 L830 70 L880 26 L930 70 L960 70 L960 48 L1030 48 L1060 22 L1090 48 L1150 48 L1150 70 L1190 70 L1230 36 L1270 70 L1300 70 L1300 52 L1360 52 L1360 70 L1440 70 V120 Z"/>
+      <rect x="318" y="20" width="16" height="30" fill="#3d0609"/>
+      <rect x="908" y="14" width="16" height="30" fill="#3d0609"/>
+      <g fill="#f5c542" opacity=".75">
+        <rect x="70" y="80" width="12" height="14"/><rect x="178" y="80" width="12" height="14"/><rect x="300" y="78" width="12" height="14"/>
+        <rect x="464" y="58" width="12" height="14"/><rect x="630" y="80" width="12" height="14"/><rect x="750" y="78" width="12" height="14"/>
+        <rect x="870" y="80" width="12" height="14"/><rect x="1050" y="60" width="12" height="14"/><rect x="1222" y="80" width="12" height="14"/><rect x="1322" y="78" width="12" height="14"/>
+      </g>
+    </svg>
+  </div>
+
   <footer class="site-footer">
     <div class="container">
       <div class="footer-inner">
@@ -149,8 +267,9 @@
         </div>
         <nav class="footer-links">
           <a href="index.html">Home</a>
-          <a href="index.html#diensten">Wat we doen</a>
+          <a href="fotos.html">Foto's</a>
           <a href="spelletjes.html">Spelletjes</a>
+          <a href="brief.html">Brief aan Sint</a>
           <a href="over-ons.html">Over ons</a>
           <a href="index.html#contact">Contact</a>
         </nav>
@@ -159,10 +278,17 @@
     </div>
   </footer>
 
+  <div class="lightbox" role="dialog" aria-modal="true" aria-label="Foto vergroot">
+    <button class="lightbox-close" aria-label="Sluiten">×</button>
+    <button class="lightbox-nav prev" aria-label="Vorige foto">‹</button>
+    <button class="lightbox-nav next" aria-label="Volgende foto">›</button>
+    <figure><img alt=""><figcaption></figcaption></figure>
+  </div>
   <div class="confetti-layer" id="confetti" aria-hidden="true"></div>
   <button class="to-top" aria-label="Terug naar boven">↑</button>
 
   <script src="script.js"></script>
+  <script src="login.js"></script>
   <script src="spelletjes.js"></script>
 </body>
 </html>

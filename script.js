@@ -111,25 +111,72 @@ if (cd) {
   setInterval(tickFn, 1000);
 }
 
-/* Foto's groot bekijken */
+/* Foto's groot bekijken, met vorige/volgende en vegen op mobiel */
 const lb = document.querySelector(".lightbox");
 if (lb) {
-  const img = lb.querySelector("img"), cap = lb.querySelector("p");
-  const close = () => lb.classList.remove("open");
-  document.querySelectorAll(".gallery figure").forEach(f => {
-    f.setAttribute("tabindex", "0");
-    const open = () => {
-      const i = f.querySelector("img");
-      img.src = i.src; img.alt = i.alt;
-      cap.textContent = f.querySelector("figcaption")?.firstChild?.textContent.trim() || "";
-      lb.classList.add("open");
-    };
-    f.addEventListener("click", open);
-    f.addEventListener("keydown", e => { if (e.key === "Enter") open(); });
+  const img = lb.querySelector("img"), cap = lb.querySelector("figcaption");
+  let list = [], pos = 0;
+  const visibleFigures = gallery => [...gallery.querySelectorAll("figure")].filter(f => !f.hidden);
+  const showAt = i => {
+    pos = (i + list.length) % list.length;
+    const f = list[pos], src = f.querySelector("img");
+    img.classList.remove("swap"); void img.offsetWidth; img.classList.add("swap");
+    img.src = src.src; img.alt = src.alt;
+    cap.textContent = f.querySelector("figcaption")?.firstChild?.textContent.trim() || "";
+    lb.classList.toggle("single", list.length < 2);
+  };
+  const close = () => { lb.classList.remove("open"); document.body.style.overflow = ""; };
+  document.querySelectorAll("[data-gallery]").forEach(gallery => {
+    gallery.querySelectorAll("figure").forEach(f => {
+      f.setAttribute("tabindex", "0");
+      const open = () => {
+        list = visibleFigures(gallery);
+        showAt(list.indexOf(f));
+        lb.classList.add("open");
+        document.body.style.overflow = "hidden";
+      };
+      f.addEventListener("click", open);
+      f.addEventListener("keydown", e => { if (e.key === "Enter") open(); });
+    });
   });
+  lb.querySelector(".prev").addEventListener("click", e => { e.stopPropagation(); showAt(pos - 1); });
+  lb.querySelector(".next").addEventListener("click", e => { e.stopPropagation(); showAt(pos + 1); });
   lb.addEventListener("click", e => { if (e.target === lb || e.target.closest(".lightbox-close")) close(); });
-  document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+  document.addEventListener("keydown", e => {
+    if (!lb.classList.contains("open")) return;
+    if (e.key === "Escape") close();
+    if (e.key === "ArrowLeft") showAt(pos - 1);
+    if (e.key === "ArrowRight") showAt(pos + 1);
+  });
+  let touchX = null;
+  lb.addEventListener("touchstart", e => { touchX = e.touches[0].clientX; }, { passive: true });
+  lb.addEventListener("touchend", e => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX;
+    if (Math.abs(dx) > 50) showAt(pos + (dx < 0 ? 1 : -1));
+    touchX = null;
+  });
 }
+
+/* Fotoboek filteren */
+const chips = document.querySelectorAll(".photo-filters .chip");
+chips.forEach(chip => chip.addEventListener("click", () => {
+  chips.forEach(c => c.classList.toggle("active", c === chip));
+  const cat = chip.dataset.filter;
+  let shown = 0;
+  document.querySelectorAll(".photo-grid .photo").forEach((f, i) => {
+    const match = cat === "alle" || f.dataset.cat === cat;
+    f.hidden = !match;
+    if (match) {
+      shown++;
+      f.classList.remove("pop-in"); void f.offsetWidth;
+      f.style.animationDelay = (shown * 0.06) + "s";
+      f.classList.add("pop-in", "visible");
+    }
+  });
+  const empty = document.querySelector(".empty-note");
+  if (empty) empty.hidden = shown > 0;
+}));
 
 /* Contactformulier versturen zonder de pagina te verlaten */
 const form = document.querySelector(".contact-form");
@@ -150,6 +197,66 @@ if (form) {
     }
   });
 }
+
+/* Openingsanimatie: na een paar seconden gaan de gordijnen open */
+const root = document.documentElement;
+function sessionSet(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+if (root.classList.contains("show-intro")) {
+  document.body.style.overflow = "hidden";
+  const finish = () => {
+    if (root.classList.contains("intro-open")) return;
+    root.classList.add("intro-open");
+    sessionSet("sta-intro", "1");
+    document.body.style.overflow = "";
+    setTimeout(() => root.classList.remove("show-intro", "intro-open"), 1300);
+  };
+  const timer = setTimeout(finish, 3400);
+  const skip = document.querySelector(".intro-skip");
+  skip && skip.addEventListener("click", () => { clearTimeout(timer); finish(); });
+  document.querySelector(".intro")?.addEventListener("click", e => { if (e.target.closest(".intro-skip")) return; clearTimeout(timer); finish(); });
+}
+
+/* Na aankomst op een nieuwe pagina: overgang weer weg laten schuiven */
+if (root.classList.contains("arrive")) {
+  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add("arrived")));
+  setTimeout(() => root.classList.remove("arrive", "arrived"), 1100);
+}
+
+/* Bij klikken op een link naar een andere pagina: eerst de overgang tonen */
+document.addEventListener("click", e => {
+  const a = e.target.closest("a[href]");
+  if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  if (a.target === "_blank" || a.hasAttribute("download")) return;
+  const url = new URL(a.href, location.href);
+  if (url.origin !== location.origin || !/\.html$|\/$/.test(url.pathname)) return;
+  if (url.pathname === location.pathname) return; // zelfde pagina, gewoon scrollen
+  if (reduceMotion) return;
+  e.preventDefault();
+  document.body.classList.remove("menu-open");
+  sessionSet("sta-nav", "1");
+  root.classList.add("leave");
+  setTimeout(() => { location.href = a.href; }, 650);
+});
+window.addEventListener("pageshow", e => { if (e.persisted) root.classList.remove("leave", "arrive", "arrived"); });
+
+/* Confetti, voor feestelijke momenten */
+window.staConfetti = function (amount = 80) {
+  const layer = document.getElementById("confetti");
+  if (!layer || reduceMotion) return;
+  const colors = ["#f5c542", "#b3121b", "#fff7e6", "#ffe28a", "#7a0c12"];
+  for (let i = 0; i < amount; i++) {
+    const c = document.createElement("span");
+    c.className = "confetti";
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.background = colors[i % colors.length];
+    c.style.animationDuration = 2 + Math.random() * 2 + "s";
+    c.style.animationDelay = Math.random() * 0.5 + "s";
+    c.style.setProperty("--x", (Math.random() * 200 - 100) + "px");
+    c.style.setProperty("--r", (Math.random() * 1080) + "deg");
+    layer.appendChild(c);
+    setTimeout(() => c.remove(), 4600);
+  }
+};
 
 /* Jaartal in de footer */
 document.querySelectorAll("[data-year]").forEach(el => (el.textContent = new Date().getFullYear()));
