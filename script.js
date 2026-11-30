@@ -228,8 +228,10 @@ document.addEventListener("click", e => {
   if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   if (a.target === "_blank" || a.hasAttribute("download")) return;
   const url = new URL(a.href, location.href);
-  if (url.origin !== location.origin || !/\.html$|\/$/.test(url.pathname)) return;
-  if (url.pathname === location.pathname) return; // zelfde pagina, gewoon scrollen
+  // alleen pagina's van deze site (zonder extensie, met .html of de hoofdpagina), geen bestanden zoals .jpg of .pdf
+  if (url.origin !== location.origin || /\.(?!html$)[a-z0-9]+$/i.test(url.pathname)) return;
+  const clean = path => path.replace(/index\.html$/, "").replace(/\.html$/, "");
+  if (clean(url.pathname) === clean(location.pathname)) return; // zelfde pagina, gewoon scrollen
   if (reduceMotion) return;
   e.preventDefault();
   document.body.classList.remove("menu-open");
