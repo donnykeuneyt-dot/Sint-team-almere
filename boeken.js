@@ -49,10 +49,13 @@ function stadsdeel(wijk, buurt, lat, lon) {
   }
   return best;
 }
-// Seizoen: 28 november t/m 5 december, boeken kan vanaf 1 september
+// Seizoen: 28 november t/m 5 december, boeken kan vanaf 1 september.
+// FIRST_SEASON: het eerste seizoen waarvoor online geboekt kan worden.
+const FIRST_SEASON = 2027;
 function seasonInfo(now) {
   let y = +now.date.slice(0, 4);
   if (now.date > `${y}-12-05`) y++;
+  if (y < FIRST_SEASON) y = FIRST_SEASON;
   return { year: y, opens: `${y}-09-01`, from: `${y}-11-28`, to: `${y}-12-05`, open: now.date >= `${y}-09-01` };
 }
 function defaultAvailability(season) {
@@ -687,11 +690,12 @@ function slotsFor(db, date, dur, loc, now) { return partsFor(db, date, dur, loc,
   (async () => {
     $("b-bl-date").value = nowInfo().date;
     renderKids();
-    try { await loadPublic(); }
-    catch { root.classList.add("offline"); return; }
+    if (!LIVE) root.classList.add("testmode");
     const season = seasonInfo(nowInfo());
     $("b-season-text").textContent = `van 28 november t/m 5 december ${season.year}`;
-    if (!season.open) showClosed(season);
-    if (!LIVE) root.classList.add("testmode");
+    // nog dicht? dan meteen de melding tonen, zonder de agenda op te halen
+    if (!season.open) { showClosed(season); return; }
+    try { await loadPublic(); }
+    catch { root.classList.add("offline"); }
   })();
 })();
