@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="nl" class="no-js">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Boek een bezoek | Sint-Team-Almere</title>
+  <meta name="description" content="Boek een bezoek van Sinterklaas in Almere. Kies zelf een dag en tijd. Boeken kan vanaf 1 september.">
+  <meta name="theme-color" content="#7a0c12">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <script>
+    /* Openingsanimatie alleen bij het eerste bezoek, overgang bij het wisselen van pagina */
+    (function () {
+      var d = document.documentElement, s;
+      try { s = window.sessionStorage; } catch (e) {}
+      var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (s && !calm) {
+        if (s.getItem("sta-nav") === "1") { d.classList.add("arrive"); s.removeItem("sta-nav"); }
+        else if (!s.getItem("sta-intro")) { d.classList.add("show-intro"); }
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="sint-paard" viewBox="0 0 220 200">
+        <g>
+          <animateTransform attributeName="transform" type="translate" values="0 0;0 -6;0 0" dur="0.5s" repeatCount="indefinite"/>
+          <!-- staart -->
+          <path d="M48 110 Q20 112 16 150 Q30 140 34 152 Q40 132 54 122 Z" fill="currentColor">
+            <animateTransform attributeName="transform" type="rotate" values="-6 50 114;8 50 114;-6 50 114" dur="0.5s" repeatCount="indefinite"/>
+          </path>
+          <!-- achterbenen -->
+          <g transform="translate(66 128)"><g>
+            <animateTransform attributeName="transform" type="rotate" values="28;-24;28" dur="0.5s" repeatCount="indefinite"/>
+            <rect x="-5" y="-4" width="11" height="52" rx="5" fill="currentColor"/>
+          </g></g>
+          <g transform="translate(78 130)"><g>
+            <animateTransform attributeName="transform" type="rotate" values="-24;28;-24" dur="0.5s" repeatCount="indefinite"/>
+            <rect x="-5" y="-4" width="11" height="52" rx="5" fill="currentColor"/>
+          </g></g>
+          <!-- voorbenen -->
+          <g transform="translate(134 128)"><g>
+            <animateTransform attributeName="transform" type="rotate" values="-30;22;-30" dur="0.5s" repeatCount="indefinite"/>
+            <rect x="-5" y="-4" width="11" height="52" rx="5" fill="currentColor"/>
+          </g></g>
+          <g transform="translate(146 126)"><g>
+            <animateTransform attributeName="transform" type="rotate" values="22;-30;22" dur="0.5s" repeatCount="indefinite"/>
+            <rect x="-5" y="-4" width="11" height="52" rx="5" fill="currentColor"/>
+          </g></g>
+          <!-- lijf, hals en hoofd -->
+          <ellipse cx="104" cy="118" rx="58" ry="25" fill="currentColor"/>
+          <path d="M138 112 L156 70 Q164 60 174 66 L162 124 Z" fill="currentColor"/>
+          <path d="M156 66 Q170 56 186 66 L200 82 Q198 92 186 90 L166 82 Z" fill="currentColor"/>
+          <path d="M162 62 L165 48 L172 61 Z" fill="currentColor"/>
+          <path d="M146 80 Q152 64 164 62 L150 106 Z" fill="currentColor"/>
+          <!-- zadeldekje -->
+          <path d="M84 98 Q104 92 124 98 L122 112 Q104 116 86 112 Z" fill="#b3121b"/>
+          <!-- Sinterklaas -->
+          <path d="M86 70 Q60 80 54 106 Q70 98 88 96 Z" fill="#b3121b">
+            <animateTransform attributeName="transform" type="skewX" values="0;-8;0" dur="0.5s" repeatCount="indefinite"/>
+          </path>
+          <path d="M84 100 Q80 68 98 56 L112 56 Q128 70 124 102 Z" fill="currentColor"/>
+          <path d="M100 98 L112 132 L121 129 L111 96 Z" fill="currentColor"/>
+          <circle cx="105" cy="48" r="9.5" fill="currentColor"/>
+          <path d="M97 51 Q104 76 116 52 Z" fill="currentColor"/>
+          <path d="M95.5 42 L105 16 L115 42 Z" fill="currentColor" stroke="#f5c542" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M105 22 V40 M99 31 H111" stroke="#f5c542" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="124" y1="118" x2="133" y2="22" stroke="#f5c542" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M133 22 Q134 10 144 12 Q150 16 146 22" fill="none" stroke="#f5c542" stroke-width="3.5" stroke-linecap="round"/>
+        </g>
+      </symbol>
+      <symbol id="piet-zwaai" viewBox="0 0 90 110">
+        <path d="M14 110 Q16 74 45 70 Q74 74 76 110 Z" fill="currentColor"/>
+        <ellipse cx="45" cy="70" rx="19" ry="6" fill="#fff7e6"/>
+        <circle cx="45" cy="52" r="15" fill="currentColor"/>
+        <path d="M24 42 Q26 22 46 22 Q66 22 68 42 Q46 48 24 42 Z" fill="currentColor"/>
+        <ellipse cx="46" cy="42" rx="23" ry="6" fill="currentColor"/>
+        <path d="M58 30 Q72 14 86 6 Q80 22 64 36 Z" fill="#f5c542">
+          <animateTransform attributeName="transform" type="rotate" values="0 60 34;-10 60 34;0 60 34" dur="1.2s" repeatCount="indefinite"/>
+        </path>
+        <g>
+          <animateTransform attributeName="transform" type="rotate" values="-25 68 80;20 68 80;-25 68 80" dur="0.7s" repeatCount="indefinite"/>
+          <path d="M64 82 L80 48 L88 52 L72 86 Z" fill="currentColor"/>
+          <circle cx="84" cy="46" r="7" fill="#fff7e6"/>
+        </g>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- Openingsanimatie -->
+  <div class="intro" aria-hidden="true">
+    <div class="intro-curtain left"></div>
+    <div class="intro-curtain right"></div>
+    <div class="intro-stage">
+      <div class="intro-moon"></div>
+      <svg class="intro-rider"><use href="#sint-paard"/></svg>
+      <img class="intro-logo" src="logo.png" alt="">
+      <p class="intro-text">Hoor de wind waait door de bomen…</p>
+      <button class="intro-skip" type="button">Overslaan →</button>
+    </div>
+  </div>
+  <!-- Overgang tussen pagina's -->
+  <div class="wipe" aria-hidden="true">
+    <div class="wipe-gold"></div>
+    <div class="wipe-red"><img src="logo.png" alt=""></div>
+  </div>
+
+  <header class="site-header">
+    <div class="container nav">
+      <a href="./" class="brand">
+        <img src="logo.png" alt="Logo Sint-Team-Almere">
+        <span>Sint-Team-Almere</span>
+      </a>
+      <button class="menu-toggle" aria-label="Menu openen" aria-expanded="false"><span></span></button>
+      <ul class="nav-links">
+        <li><a href="./">Home</a></li>
+        <li><a href="fotos">Foto's</a></li>
+        <li><a href="spelletjes">Spelletjes</a></li>
+        <li><a href="brief">Brief aan Sint</a></li>
+        <li><a href="over-ons">Over ons</a></li>
+        <li><a href="./#contact">Contact</a></li>
+        <li><a href="boeken" class="nav-cta active">🎁 Boeken</a></li>
+        <li class="login-item" hidden><button class="login-btn" type="button"><span class="g-dot">G</span> Inloggen</button></li>
+        <li class="user-item" hidden><button class="user-chip" type="button" aria-haspopup="true"><img alt=""><span></span></button><div class="user-menu"><p class="user-hello"></p><button class="logout-btn" type="button">Uitloggen</button></div></li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- ===== Paginakop ===== -->
+  <section class="page-hero">
+    <div class="fall-layer" aria-hidden="true"></div>
+    <div class="container content">
+      <p class="hero-kicker">Komt de Sint ook bij jullie?</p>
+      <h1 data-split>Boek een bezoek</h1>
+      <p class="reveal" data-delay="500">Kies een moment dat jullie uitkomt. Wij plannen onze route slim door Almere, zodat we overal op tijd zijn. Boeken kan <span id="b-season-text">van 28 november t/m 5 december</span>.</p>
+    </div>
+    <div class="waves" aria-hidden="true" style="height:90px">
+      <svg class="wave-back" viewBox="0 0 2880 130" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <path fill="#f5c542" d="M0 70 Q 180 30 360 70 T 720 70 T 1080 70 T 1440 70 T 1800 70 T 2160 70 T 2520 70 T 2880 70 V130 H0 Z"/>
+      </svg>
+      <svg class="wave-front" viewBox="0 0 2880 130" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <path fill="#fff7e6" d="M0 90 Q 240 55 480 90 T 960 90 T 1440 90 T 1920 90 T 2400 90 T 2880 90 V130 H0 Z"/>
+      </svg>
+    </div>
+  </section>
+
+  <section class="boek-section">
+    <div class="container boek">
+
+      <!-- Nog gesloten -->
+      <div class="b-card b-closed reveal zoom">
+        <div class="b-closed-icon" aria-hidden="true">⏳</div>
+        <h2>Boeken kan vanaf <span id="b-open-date">1 september</span></h2>
+        <p>Dan gaat de agenda voor het nieuwe Sinterklaasseizoen open. Zet de datum alvast in je agenda, want de populaire tijden zijn snel weg!</p>
+        <div class="b-countdown" aria-live="polite">
+          <div><b id="b-cd-d">0</b><small>dagen</small></div>
+          <div><b id="b-cd-h">00</b><small>uur</small></div>
+          <div><b id="b-cd-m">00</b><small>min</small></div>
+          <div><b id="b-cd-s">00</b><small>sec</small></div>
+        </div>
+        <p class="b-closed-more">Een vraag, of wil je iets bijzonders aanvragen? <a href="./#contact">Stuur ons een bericht</a>.</p>
+      </div>
+
+      <!-- Geen verbinding -->
+      <div class="b-card b-offline">
+        <h2>Even geen verbinding 😕</h2>
+        <p>De agenda kon niet worden geladen. Probeer het over een paar minuten opnieuw, of <a href="./#contact">stuur ons een bericht</a>.</p>
+      </div>
+
+      <!-- Boeken -->
+      <div class="b-card b-flow reveal zoom">
+        <div class="b-steps" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+
+        <section class="b-step active" data-step="1">
+          <h2>📍 Waar wonen jullie?</h2>
+          <p class="b-sub">We komen alleen langs in Almere. Begin met typen en kies jullie adres uit de lijst.</p>
+          <div class="field b-addr-box">
+            <label for="b-addr">Straat en huisnummer</label>
+            <input id="b-addr" placeholder="Bijvoorbeeld Grote Markt 10" autocomplete="off">
+            <div class="b-suggest" id="b-suggest"></div>
+          </div>
+          <div class="b-addr-ok" id="b-addr-ok"><span class="pin">🏠</span><div><span id="b-addr-text"></span><small id="b-addr-wijk"></small></div></div>
+          <div class="b-error" id="b-addr-err"></div>
+          <div class="b-nav"><span></span><button class="btn" data-next="1" id="b-next1" disabled>Volgende →</button></div>
+        </section>
+
+        <section class="b-step" data-step="2">
+          <h2>👧 Wie zijn er?</h2>
+          <p class="b-sub">Vertel ons iets over de kinderen. Dan kan de Sint uit het Grote Boek voorlezen!</p>
+          <label>Aantal kinderen</label>
+          <div class="b-counter">
+            <button type="button" id="b-kid-min" aria-label="Minder kinderen">−</button>
+            <b id="b-kid-count">1</b>
+            <button type="button" id="b-kid-plus" aria-label="Meer kinderen">+</button>
+          </div>
+          <div class="b-kids" id="b-kids"></div>
+          <div class="b-error" id="b-kids-err"></div>
+          <div class="b-nav"><button class="btn btn-ghost-dark" data-prev="2">← Terug</button><button class="btn" data-next="2">Volgende →</button></div>
+        </section>
+
+        <section class="b-step" data-step="3">
+          <h2>⏰ Hoe lang komen we?</h2>
+          <p class="b-sub" id="b-dur-sub"></p>
+          <div class="b-durations" id="b-durations"></div>
+          <div class="b-request-opt" id="b-request-opt" role="button" tabindex="0">
+            <span class="big">✉️</span>
+            <div><b>Langer bezoek of meer kinderen? Op aanvraag</b><br><small>Bijvoorbeeld een feest, school of bedrijf. Wij nemen contact met jullie op.</small></div>
+          </div>
+          <div class="b-nav"><button class="btn btn-ghost-dark" data-prev="3">← Terug</button><button class="btn" data-next="3" id="b-next3" disabled>Volgende →</button></div>
+        </section>
+
+        <section class="b-step" data-step="4">
+          <h2>🗓️ Wanneer?</h2>
+          <div id="b-when-slots">
+            <p class="b-sub">Kies een dag en een begintijd. Tijden met een ⭐ passen extra mooi in onze route.</p>
+            <div class="b-days" id="b-days"></div>
+            <div id="b-slot-area"></div>
+            <p class="b-legend">⭐ = we zijn dan al bij jullie in de buurt · Per dagdeel bezoeken we één stadsdeel, zodat we niet door heel Almere hoeven te rijden.</p>
+          </div>
+          <div id="b-when-request" hidden>
+            <p class="b-sub">Laat weten wanneer het jullie uitkomt. We nemen contact op om het samen in te plannen.</p>
+            <div class="b-row">
+              <div class="field"><label for="b-req-date">Gewenste datum</label><input id="b-req-date" type="date"></div>
+              <div class="field"><label for="b-req-time">Gewenste tijd (ongeveer)</label><input id="b-req-time" placeholder="Bijv. tussen 15:00 en 17:00"></div>
+            </div>
+            <div class="b-row">
+              <div class="field"><label for="b-req-length">Gewenste duur</label>
+                <select id="b-req-length"><option>45 minuten</option><option>60 minuten</option><option>90 minuten</option><option>Anders / weet ik nog niet</option></select></div>
+              <div class="field"><label for="b-req-type">Soort bezoek</label>
+                <select id="b-req-type"><option>Huisbezoek (groot)</option><option>Feest of evenement</option><option>School of BSO</option><option>Bedrijf</option><option>Anders</option></select></div>
+            </div>
+          </div>
+          <div class="b-error" id="b-when-err"></div>
+          <div class="b-nav"><button class="btn btn-ghost-dark" data-prev="4">← Terug</button><button class="btn" data-next="4">Volgende →</button></div>
+        </section>
+
+        <section class="b-step" data-step="5">
+          <h2>✍️ Jullie gegevens</h2>
+          <p class="b-sub">Bijna klaar! Controleer alles en vul jullie gegevens in.</p>
+          <div class="b-summary" id="b-summary"></div>
+          <div class="b-row">
+            <div class="field"><label for="b-p-name">Naam ouder/verzorger</label><input id="b-p-name" autocomplete="name"></div>
+            <div class="field"><label for="b-p-phone">Telefoonnummer</label><input id="b-p-phone" type="tel" autocomplete="tel"></div>
+          </div>
+          <div class="field"><label for="b-p-email">E-mailadres</label><input id="b-p-email" type="email" autocomplete="email"></div>
+          <div class="field"><label for="b-p-notes">Goed om te weten <small>(optioneel)</small></label>
+            <textarea id="b-p-notes" rows="3" placeholder="Bijv. waar staat de zak met cadeautjes, huisdieren, parkeren, bijzonderheden…"></textarea></div>
+          <label class="b-check"><input type="checkbox" id="b-p-ok"> Ik ga akkoord dat Sint-Team-Almere deze gegevens gebruikt om het bezoek te plannen.</label>
+          <div class="b-error" id="b-p-err"></div>
+          <div class="b-nav"><button class="btn btn-ghost-dark" data-prev="5">← Terug</button><button class="btn btn-rood" id="b-submit">🎁 Verstuur</button></div>
+        </section>
+
+        <section class="b-step" data-step="6">
+          <div class="b-done">
+            <div class="big">🎉</div>
+            <h2 id="b-done-title">Gelukt!</h2>
+            <p id="b-done-text"></p>
+            <p class="b-mail-status" id="b-mail-status"></p>
+            <div class="b-nav" style="justify-content:center">
+              <button class="btn" id="b-ics" hidden>📅 Zet in mijn agenda</button>
+              <button class="btn btn-ghost-dark" id="b-again">Nog een boeking</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="b-admin-link"><button id="b-open-admin">🔒 Beheer</button></div>
+
+      <!-- Beheer -->
+      <div class="b-card b-admin">
+        <div class="b-admin-top">
+          <h2>🔒 Beheer</h2>
+          <button class="btn btn-ghost-dark b-small" id="b-close-admin">← Terug naar boeken</button>
+        </div>
+        <p class="b-test-note">🧪 Testmodus: de boekingen staan alleen in deze browser. Koppel de Google Spreadsheet om alles te delen (zie Code.gs).</p>
+        <div class="b-tabs">
+          <button class="b-tab sel" data-tab="plan">📋 Planning</button>
+          <button class="b-tab" data-tab="block">⛔ Tijdvak reserveren</button>
+          <button class="b-tab" data-tab="avail">🗓️ Beschikbaarheid</button>
+          <button class="b-tab" data-tab="req">✉️ Aanvragen <span id="b-req-count"></span></button>
+        </div>
+
+        <div class="b-panel active" data-panel="plan">
+          <div id="b-map"></div>
+          <div id="b-plan-list"></div>
+        </div>
+
+        <div class="b-panel" data-panel="block">
+          <p>Reserveer een tijdvak, bijvoorbeeld voor een school, een eigen bezoek of een pauze. In dit tijdvak kan niemand boeken (met de speling ervoor en erna).</p>
+          <div class="b-row">
+            <div class="field"><label for="b-bl-date">Datum</label><input id="b-bl-date" type="date"></div>
+            <div class="field"><label for="b-bl-reason">Omschrijving</label><input id="b-bl-reason" placeholder="Bijv. Basisschool Crescendo / pauze"></div>
+          </div>
+          <div class="b-row">
+            <div class="field"><label for="b-bl-start">Van</label><input id="b-bl-start" type="time" step="300"></div>
+            <div class="field"><label for="b-bl-end">Tot</label><input id="b-bl-end" type="time" step="300"></div>
+          </div>
+          <div class="field"><label for="b-bl-addr">Adres in Almere <small>(optioneel; dan hoort dat dagdeel bij die regio)</small></label>
+            <div class="b-addr-box"><input id="b-bl-addr" placeholder="Typ een adres…" autocomplete="off"><div class="b-suggest" id="b-bl-suggest"></div></div>
+            <div class="b-hint" id="b-bl-addr-ok"></div></div>
+          <button class="btn btn-rood" id="b-bl-add">⛔ Reserveer tijdvak</button>
+          <div class="b-error" id="b-bl-err"></div>
+        </div>
+
+        <div class="b-panel" data-panel="avail">
+          <h3>Instellingen</h3>
+          <div class="b-settings">
+            <div class="field"><label for="b-s-buffer">Speling tussen bezoeken (min)</label><input id="b-s-buffer" type="number" min="0" max="60" step="5"></div>
+            <div class="field"><label for="b-s-lead">Minimaal vooruit boeken (uur)</label><input id="b-s-lead" type="number" min="0" max="72"></div>
+            <div></div>
+            <div class="field"><label for="b-s-k20">Max. kinderen bij 20 min</label><input id="b-s-k20" type="number" min="1" max="30"></div>
+            <div class="field"><label for="b-s-k30">Max. kinderen bij 30 min</label><input id="b-s-k30" type="number" min="1" max="30"></div>
+            <div class="field"><label for="b-s-k40">Max. kinderen bij 40 min</label><input id="b-s-k40" type="number" min="1" max="30"></div>
+          </div>
+          <hr class="b-soft">
+          <h3>Dagdelen en regio's</h3>
+          <p class="b-hint">Per dag een ochtend, middag en avond. Bij <b>Automatisch</b> bepaalt de eerste boeking in dat dagdeel het stadsdeel. Je kunt ook zelf een stadsdeel vastzetten. Een dagdeel weghalen = dan kan niemand boeken.</p>
+          <div class="av-head"><span>Datum</span><span>Dagdeel</span><span>Van</span><span>Tot</span><span>Regio</span><span></span></div>
+          <div id="b-av-list"></div>
+          <button class="btn b-small" id="b-av-add">+ Dagdeel toevoegen</button>
+          <button class="btn btn-ghost-dark b-small" id="b-av-season">↺ Standaard: 28 nov t/m 5 dec</button>
+          <hr class="b-soft">
+          <button class="btn btn-rood" id="b-save-settings">💾 Opslaan</button>
+        </div>
+
+        <div class="b-panel" data-panel="req"><div id="b-req-list"></div></div>
+      </div>
+
+      <div class="b-toast" id="b-toast"></div>
+    </div>
+  </section>
+
+  <!-- Sinterklaas rijdt over de daken -->
+  <div class="daken" aria-hidden="true">
+    <div class="daken-moon"></div>
+    <div class="daken-stars"></div>
+    <svg class="daken-rider"><use href="#sint-paard"/></svg>
+    <div class="daken-piet"><svg><use href="#piet-zwaai"/></svg></div>
+    <svg class="daken-roofs" viewBox="0 0 1440 120" preserveAspectRatio="none">
+      <path fill="#3d0609" d="M0 120 V70 L40 70 L80 38 L120 70 L150 70 L150 52 L210 52 L210 70 L240 70 L290 30 L340 70 L380 70 L380 46 L440 46 L470 18 L500 46 L560 46 L560 70 L600 70 L640 40 L680 70 L720 70 L720 50 L800 50 L800 70 L830 70 L880 26 L930 70 L960 70 L960 48 L1030 48 L1060 22 L1090 48 L1150 48 L1150 70 L1190 70 L1230 36 L1270 70 L1300 70 L1300 52 L1360 52 L1360 70 L1440 70 V120 Z"/>
+      <rect x="318" y="20" width="16" height="30" fill="#3d0609"/>
+      <rect x="908" y="14" width="16" height="30" fill="#3d0609"/>
+      <g fill="#f5c542" opacity=".75">
+        <rect x="70" y="80" width="12" height="14"/><rect x="178" y="80" width="12" height="14"/><rect x="300" y="78" width="12" height="14"/>
+        <rect x="464" y="58" width="12" height="14"/><rect x="630" y="80" width="12" height="14"/><rect x="750" y="78" width="12" height="14"/>
+        <rect x="870" y="80" width="12" height="14"/><rect x="1050" y="60" width="12" height="14"/><rect x="1222" y="80" width="12" height="14"/><rect x="1322" y="78" width="12" height="14"/>
+      </g>
+    </svg>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <img src="logo.png" alt="Logo Sint-Team-Almere">
+          <div><b>Sint-Team-Almere</b>Sinterklaasbezoeken in Almere en omgeving</div>
+        </div>
+        <nav class="footer-links">
+          <a href="./">Home</a>
+          <a href="fotos">Foto's</a>
+          <a href="spelletjes">Spelletjes</a>
+          <a href="brief">Brief aan Sint</a>
+          <a href="over-ons">Over ons</a>
+          <a href="boeken">Boeken</a>
+          <a href="./#contact">Contact</a>
+        </nav>
+      </div>
+      <p class="copy">© <span data-year>2026</span> Sint-Team-Almere</p>
+    </div>
+  </footer>
+
+  <div class="lightbox" role="dialog" aria-modal="true" aria-label="Foto vergroot">
+    <button class="lightbox-close" aria-label="Sluiten">×</button>
+    <button class="lightbox-nav prev" aria-label="Vorige foto">‹</button>
+    <button class="lightbox-nav next" aria-label="Volgende foto">›</button>
+    <figure><img alt=""><figcaption></figcaption></figure>
+  </div>
+  <div class="confetti-layer" id="confetti" aria-hidden="true"></div>
+  <button class="to-top" aria-label="Terug naar boven">↑</button>
+
+  <script src="script.js"></script>
+  <script src="login.js"></script>
+  <script src="boeken.js"></script>
+</body>
+</html>
