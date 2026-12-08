@@ -1,4 +1,4 @@
-/* Sint-Team-Almere — brief aan Sinterklaas */
+/* Sint Team Nederland — brief aan Sinterklaas */
 (() => {
   const form = document.getElementById("letter-form");
   if (!form) return;
@@ -88,7 +88,7 @@
       ul.appendChild(li);
     });
   }
-  $("l-date").textContent = "Almere, " + new Date().toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" });
+  $("l-date").textContent = new Date().toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" });
 
   // In de envelop stoppen
   const env = $("envelope"), done = $("letter-done");

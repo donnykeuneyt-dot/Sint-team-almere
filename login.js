@@ -1,5 +1,5 @@
 /* =========================================================
-   Inloggen met Google — Sint-Team-Almere
+   Inloggen met Google — Sint Team Nederland
 
    ZO ZET JE HET AAN:
    1. Ga naar https://console.cloud.google.com en maak een project.
@@ -67,7 +67,7 @@ const GOOGLE_CLIENT_ID = "";
       modal.innerHTML = `
         <div class="login-box" role="dialog" aria-modal="true" aria-labelledby="login-title">
           <button class="login-close" aria-label="Sluiten">×</button>
-          <img src="logo.png" alt="" class="login-logo">
+          <img src="logo-${window.STA_SEASON || "sinterklaas"}.png" alt="" class="login-logo">
           <h3 id="login-title">Inloggen</h3>
           <p>Log in met je Google-account. Dan begroeten we je met je naam en staat je naam alvast in je brief aan de Sint.</p>
           <div id="g-button"></div>

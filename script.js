@@ -1,4 +1,4 @@
-/* Sint-Team-Almere — interactie & animaties */
+/* Sint Team Nederland — interactie & animaties */
 document.documentElement.classList.remove("no-js");
 
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -63,22 +63,52 @@ document.querySelectorAll("[data-split]").forEach(el => {
   walk(el);
 });
 
-/* Vallende pepernoten en sterretjes */
+/* Seizoen: logo, kleuren in de browserbalk en tekst bovenaan */
+const SEASON = window.STA_SEASON || "sinterklaas";
+document.querySelectorAll('img[src="logo.png"]').forEach(img => { img.src = `logo-${SEASON}.png`; });
+const THEME_COLORS = { sinterklaas: "#7a0c12", winter: "#134a87", lente: "#1f6a33", zomer: "#b8430a", herfst: "#6f3311" };
+document.querySelector('meta[name="theme-color"]')?.setAttribute("content", THEME_COLORS[SEASON]);
+const KICKERS = {
+  sinterklaas: "Hoor de wind waait door de bomen…",
+  winter: "De Sint rust lekker uit in Spanje… ❄️",
+  lente: "De Pieten oefenen alweer hun dansjes 🌷",
+  zomer: "Zon, zee en… stiekem al pepernoten? ☀️",
+  herfst: "Hoor de wind waait… het is bijna weer zover! 🍂"
+};
+const kicker = document.querySelector(".hero .hero-kicker");
+if (kicker) kicker.textContent = KICKERS[SEASON];
+const introText = document.querySelector(".intro-text");
+if (introText) introText.textContent = KICKERS[SEASON];
+
+/* Vallende versiering: pepernoten (Sinterklaas), sneeuw (winter), bloemetjes (lente), zonnestraaltjes (zomer), blaadjes (herfst) */
+const FALLING = {
+  sinterklaas: [["pepernoot", "", 60], ["ster", "✦", 40]],
+  winter: [["sneeuw", "", 65], ["vlok", "❄", 35]],
+  lente: [["bloem", "", 65], ["bloemster", "✿", 35]],
+  zomer: [["zon", "✦", 55], ["bel", "", 45]],
+  herfst: [["blad", "", 50], ["blad geel", "", 50]]
+};
+function pickFalling() {
+  let r = Math.random() * 100;
+  for (const item of FALLING[SEASON]) { if ((r -= item[2]) < 0) return item; }
+  return FALLING[SEASON][0];
+}
 document.querySelectorAll(".fall-layer").forEach(layer => {
   if (reduceMotion) return;
-  const count = window.innerWidth < 600 ? 14 : 26;
+  const base = +layer.dataset.count || 26;
+  const count = window.innerWidth < 600 ? Math.round(base * 0.55) : base;
+  const slow = SEASON === "winter" || SEASON === "herfst";
   for (let i = 0; i < count; i++) {
+    const [cls, txt] = pickFalling();
     const el = document.createElement("span");
-    const ster = Math.random() < 0.4;
-    el.className = "fall-item " + (ster ? "ster" : "pepernoot");
-    if (ster) el.textContent = "✦";
-    const size = 0.7 + Math.random() * 0.8;
+    el.className = "fall-item " + cls;
+    if (txt) el.textContent = txt;
     el.style.left = Math.random() * 100 + "%";
-    el.style.animationDuration = (9 + Math.random() * 10) + "s";
+    el.style.animationDuration = (slow ? 12 : 9) + Math.random() * 10 + "s";
     el.style.animationDelay = (-Math.random() * 18) + "s";
-    el.style.setProperty("--drift", (Math.random() * 120 - 60) + "px");
+    el.style.setProperty("--drift", (Math.random() * (SEASON === "herfst" ? 260 : 120) - (SEASON === "herfst" ? 130 : 60)) + "px");
     el.style.setProperty("--spin", (Math.random() * 720 - 360) + "deg");
-    el.style.scale = size;
+    el.style.scale = 0.6 + Math.random() * 0.9;
     layer.appendChild(el);
   }
 });

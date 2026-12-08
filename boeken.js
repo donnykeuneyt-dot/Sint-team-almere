@@ -1,5 +1,5 @@
 /* =========================================================
-   Sint-Team-Almere — boekingssysteem
+   Sint Team Nederland — boekingssysteem
 
    INSTELLINGEN
    - API_URL: de link van jullie Google Spreadsheet-koppeling
@@ -10,7 +10,7 @@
 const API_URL = "https://script.google.com/macros/s/AKfycbyR_lFo8HzFeK9_iOtAU6tfNHT7gUZhikNCMwx_EtGJdX6ty6XcGAkD1cw_dJ0UZgd8VA/exec";
 const FORMSPREE_URL = "https://formspree.io/f/mrbnkbgd";
 const LOCAL_PIN = "1234";                 // alleen voor de testmodus
-const STORE_KEY = "sta-boekingen-v3";
+const STORE_KEY = "sta-boekingen-v4";
 
 
 // ==CORE START== (deze regels worden ook gebruikt in Code.gs; pas ze op beide plekken gelijk aan)
@@ -22,6 +22,11 @@ const toTime = m => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
 const PARTS = { ochtend: "Ochtend", middag: "Middag", avond: "Avond" };
 const PART_TIMES = { ochtend: ["09:30", "12:00"], middag: ["13:00", "17:00"], avond: ["17:30", "20:30"] };
 const REGIONS = ["Almere Stad", "Almere Haven", "Almere Buiten", "Almere Poort", "Almere Hout", "Almere Pampus"];
+// Steden waar we komen. Per dag zijn we in één stad (in Beheer aan te passen).
+const CITIES = ["Almere", "Lelystad", "Amsterdam", "Hoorn"];
+const CITY_CENTERS = { Almere: [52.370, 5.215], Lelystad: [52.509, 5.475], Amsterdam: [52.370, 4.895], Hoorn: [52.643, 5.060] };
+// Standaardplanning per seizoen: dag in de maand december/november -> stad
+const DEFAULT_CITY_DAYS = { "12-01": "Hoorn", "12-02": "Amsterdam", "12-03": "Lelystad", "12-04": "Almere", "12-05": "Almere" };
 const REGION_CENTERS = {
   "Almere Stad": [52.372, 5.218], "Almere Haven": [52.337, 5.218], "Almere Buiten": [52.396, 5.268],
   "Almere Poort": [52.348, 5.158], "Almere Hout": [52.352, 5.300], "Almere Pampus": [52.408, 5.190]
@@ -35,8 +40,9 @@ function km(a, b) {
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLon / 2) ** 2;
   return 2 * R * Math.asin(Math.sqrt(h));
 }
-// Stadsdeel: eerst uit de wijk-/buurtnaam, anders het dichtstbijzijnde stadsdeel
-function stadsdeel(wijk, buurt, lat, lon) {
+// Regio: in Almere het stadsdeel (uit de wijk-/buurtnaam, anders het dichtstbijzijnde), in de andere steden de stad zelf
+function stadsdeel(wijk, buurt, lat, lon, city) {
+  if (city && city !== "Almere") return city;
   const s = ((wijk || "") + " " + (buurt || "")).toLowerCase();
   const names = { haven: "Almere Haven", buiten: "Almere Buiten", poort: "Almere Poort", hout: "Almere Hout", pampus: "Almere Pampus",
     oosterwold: "Almere Hout", duin: "Almere Poort", stad: "Almere Stad" };
@@ -61,9 +67,16 @@ function seasonInfo(now) {
 function defaultAvailability(season) {
   const out = [];
   for (let d = parseDate(season.from); d <= parseDate(season.to); d.setDate(d.getDate() + 1)) {
-    for (const part in PARTS) out.push({ date: dateKey(d), part, start: PART_TIMES[part][0], end: PART_TIMES[part][1], region: "auto" });
+    const city = DEFAULT_CITY_DAYS[dateKey(d).slice(5)];
+    if (!city) continue;
+    for (const part in PARTS) out.push({ date: dateKey(d), city, part, start: PART_TIMES[part][0], end: PART_TIMES[part][1], region: "auto" });
   }
   return out;
+}
+// In welke stad zijn we op een dag? (oude gegevens zonder stad = Almere)
+function cityOn(db, date) {
+  const a = db.availability.find(x => x.date === date);
+  return a ? (a.city || "Almere") : null;
 }
 function busyOn(db, date) {
   const b = db.bookings.filter(x => x.date === date).map(x => ({ start: toMin(x.start), end: toMin(x.start) + +x.dur, lat: x.lat, lon: x.lon }));
@@ -91,9 +104,11 @@ function partsFor(db, date, dur, loc, now) {
   const earliest = date === now.date ? now.min + st.leadHours * 60 : -1;
   const busy = busyOn(db, date);
   const windows = db.availability.filter(a => a.date === date).sort((a, z) => toMin(a.start) - toMin(z.start));
+  const city = cityOn(db, date);
   return windows.map(w => {
     const pr = partRegion(db, date, w);
-    const res = { part: w.part, label: PARTS[w.part] || "Tijdvak", start: w.start, end: w.end, region: pr.region, fixed: pr.fixed, slots: [], otherRegion: false };
+    const res = { part: w.part, label: PARTS[w.part] || "Tijdvak", start: w.start, end: w.end, region: pr.region, fixed: pr.fixed, city, slots: [], otherRegion: false, otherCity: false };
+    if (loc && loc.city && city && loc.city !== city) { res.otherCity = true; return res; }
     if (pr.region && loc && loc.deel && pr.region !== loc.deel) { res.otherRegion = true; return res; }
     const ws = toMin(w.start), we = toMin(w.end), out = [];
     for (let s = ws; s + dur <= we; s += 5) {
@@ -158,7 +173,7 @@ function slotsFor(db, date, dur, loc, now) { return partsFor(db, date, dur, loc,
     // nieuw seizoen? dan automatisch de standaard dagdelen voor dat seizoen
     const season = seasonInfo(nowInfo());
     const latest = db.availability.reduce((m, a) => a.date > m ? a.date : m, "");
-    if (!db.availability.length || latest < season.from) { db.availability = defaultAvailability(season); return true; }
+    if (!db.availability.length || latest < season.from || db.availability.some(a => !a.city)) { db.availability = defaultAvailability(season); return true; }
     return false;
   }
   async function loadPublic() {
@@ -169,7 +184,7 @@ function slotsFor(db, date, dur, loc, now) { return partsFor(db, date, dur, loc,
   }
 
   /* =========================================================
-     ADRES ZOEKEN (PDOK, alleen gemeente Almere)
+     ADRES ZOEKEN (PDOK, alleen in onze steden)
      ========================================================= */
   const PDOK = "https://api.pdok.nl/bzk/locatieserver/search/v3_1";
   function addressSearch(input, box, onPick) {
@@ -181,11 +196,12 @@ function slotsFor(db, date, dur, loc, now) { return partsFor(db, date, dur, loc,
       if (q.length < 3) { box.classList.remove("open"); return; }
       timer = setTimeout(async () => {
         try {
-          const res = await fetch(`${PDOK}/suggest?q=${encodeURIComponent(q)}&fq=type:adres&fq=gemeentenaam:Almere&rows=6`);
+          const fq = encodeURIComponent(`gemeentenaam:(${CITIES.join(" OR ")})`);
+          const res = await fetch(`${PDOK}/suggest?q=${encodeURIComponent(q)}&fq=type:adres&fq=${fq}&rows=6`);
           items = (await res.json()).response.docs;
           hl = -1;
           box.innerHTML = items.length ? items.map((d, i) => `<button type="button" data-i="${i}">${esc(d.weergavenaam)}</button>`).join("")
-            : `<button type="button" disabled>Geen adres in Almere gevonden</button>`;
+            : `<button type="button" disabled>Geen adres gevonden in ${CITIES.slice(0, -1).join(", ")} of ${CITIES[CITIES.length - 1]}</button>`;
         } catch { box.innerHTML = `<button type="button" disabled>Adressen zoeken lukt nu niet. Controleer je internet.</button>`; }
         box.classList.add("open");
       }, 220);
@@ -205,11 +221,11 @@ function slotsFor(db, date, dur, loc, now) { return partsFor(db, date, dur, loc,
       input.value = doc.weergavenaam;
       try {
         const d = (await (await fetch(`${PDOK}/lookup?id=${encodeURIComponent(doc.id)}&fl=*`)).json()).response.docs[0];
-        if (!d || d.gemeentenaam !== "Almere") { onPick(null, "Dit adres ligt niet in Almere. We komen alleen in Almere langs."); return; }
+        if (!d || CITIES.indexOf(d.gemeentenaam) < 0) { onPick(null, `Hier komen we helaas niet. We komen in ${CITIES.slice(0, -1).join(", ")} en ${CITIES[CITIES.length - 1]}.`); return; }
         if (!d.huisnummer) { onPick(null, "Kies een adres mét huisnummer."); return; }
         const m = /POINT\(([\d.]+) ([\d.]+)\)/.exec(d.centroide_ll || "");
         const lat = m ? +m[2] : null, lon = m ? +m[1] : null;
-        onPick({ address: d.weergavenaam, postcode: d.postcode, lat, lon, wijk: d.wijknaam || "", buurt: d.buurtnaam || "", deel: stadsdeel(d.wijknaam, d.buurtnaam, lat, lon) });
+        onPick({ address: d.weergavenaam, postcode: d.postcode, city: d.gemeentenaam, lat, lon, wijk: d.wijknaam || "", buurt: d.buurtnaam || "", deel: stadsdeel(d.wijknaam, d.buurtnaam, lat, lon, d.gemeentenaam) });
       } catch { onPick(null, "Adres ophalen lukt nu niet. Probeer het nog eens."); }
     });
     document.addEventListener("click", e => { if (!box.contains(e.target) && e.target !== input) box.classList.remove("open"); });
@@ -245,7 +261,11 @@ function slotsFor(db, date, dur, loc, now) { return partsFor(db, date, dur, loc,
     $("b-addr-err").textContent = err || "";
     $("b-addr-ok").classList.toggle("show", !!loc);
     $("b-next1").disabled = !loc;
-    if (loc) { $("b-addr-text").textContent = loc.address; $("b-addr-wijk").textContent = [loc.deel, loc.buurt].filter(Boolean).join(" · "); }
+    if (loc) {
+      $("b-addr-text").textContent = loc.address;
+      const days = db.availability.filter((a, i, arr) => (a.city || "Almere") === loc.city && arr.findIndex(x => x.date === a.date) === i && a.date >= nowInfo().date).map(a => niceDate(a.date));
+      $("b-addr-wijk").textContent = [loc.deel, loc.buurt].filter(Boolean).join(" · ") + (days.length ? ` — wij zijn in ${loc.city} op ${days.join(" en ")}` : "");
+    }
   });
 
   // Stap 2: kinderen
@@ -304,7 +324,8 @@ function slotsFor(db, date, dur, loc, now) { return partsFor(db, date, dur, loc,
   // Stap 4: dag en tijd
   function bookableDates() {
     const today = nowInfo().date;
-    return [...new Set(db.availability.map(a => a.date))].sort().filter(d => d >= today);
+    const city = state.loc && state.loc.city;
+    return [...new Set(db.availability.filter(a => !city || (a.city || "Almere") === city).map(a => a.date))].sort().filter(d => d >= today);
   }
   function renderWhen() {
     $("b-when-slots").hidden = state.request;
@@ -317,7 +338,7 @@ function slotsFor(db, date, dur, loc, now) { return partsFor(db, date, dur, loc,
     $("b-days").innerHTML = dates.map(d => {
       const dt = parseDate(d), c = counts[d];
       return `<div class="b-day ${c ? "" : "full"} ${d === state.date ? "sel" : ""}" data-d="${d}" role="button" tabindex="0">
-        <div class="dname">${DAYS[dt.getDay()]}</div><b>${dt.getDate()} ${MONTHS[dt.getMonth()]}</b>
+        <div class="dname">${DAYS[dt.getDay()]}</div><b>${dt.getDate()} ${MONTHS[dt.getMonth()]}</b><div class="dcity">📍 ${esc(cityOn(db, d))}</div>
         <div class="free">${c ? c + " tijden" : "vol"}</div></div>`;
     }).join("");
     $("b-days").querySelectorAll(".b-day").forEach(el => el.addEventListener("click", () => { state.date = el.dataset.d; state.start = null; renderWhen(); }));
@@ -325,11 +346,12 @@ function slotsFor(db, date, dur, loc, now) { return partsFor(db, date, dur, loc,
   }
   function renderSlots() {
     const area = $("b-slot-area");
-    if (!state.date) { area.innerHTML = `<div class="b-note">Er zijn op dit moment geen dagen beschikbaar. Kies "Op aanvraag" bij de vorige stap.</div>`; return; }
+    if (!state.date) { area.innerHTML = `<div class="b-note">Er zijn op dit moment geen dagen dat we in ${esc(state.loc ? state.loc.city : "jullie stad")} zijn. Kies "Op aanvraag" bij de vorige stap, dan zoeken we samen een moment.</div>`; return; }
     const parts = partsFor(db, state.date, state.dur, state.loc, nowInfo());
     if (!parts.length) { area.innerHTML = `<div class="b-note">Op deze dag komen we niet langs. Kies een andere dag.</div>`; return; }
     area.innerHTML = parts.map(p => {
       const head = `<h4>${p.label} <span class="part-time">${p.start} – ${p.end}</span>${p.region ? ` <span class="part-region ${p.otherRegion ? "other" : "same"}">📍 ${esc(p.region)}</span>` : ""}</h4>`;
+      if (p.otherCity) return `<div class="b-slot-group off">${head}<p class="b-note">Op deze dag zijn we in ${esc(p.city)}.</p></div>`;
       if (p.otherRegion) return `<div class="b-slot-group off">${head}<p class="b-note">In dit dagdeel zijn we in ${esc(p.region)}. Kies een ander dagdeel.</p></div>`;
       if (!p.slots.length) return `<div class="b-slot-group off">${head}<p class="b-note">Vol of al voorbij.</p></div>`;
       return `<div class="b-slot-group">${head}<div class="b-slots">${p.slots.map(s =>
@@ -354,7 +376,8 @@ function slotsFor(db, date, dur, loc, now) { return partsFor(db, date, dur, loc,
   function renderSummary() {
     const rows = [
       ["Adres", state.loc.address],
-      ["Stadsdeel", [state.loc.deel, state.loc.buurt].filter(Boolean).join(" · ")],
+      ["Stad", state.loc.city],
+      ["Wijk", [state.loc.deel !== state.loc.city ? state.loc.deel : "", state.loc.buurt].filter(Boolean).join(" · ") || "-"],
       ["Kinderen", state.kids.map(k => k.name + (k.age ? ` (${k.age})` : "")).join(", ")],
       state.request ? ["Soort", `Op aanvraag: ${$("b-req-type").value}, ${$("b-req-length").value}`] : ["Duur", `${state.dur} minuten`],
       state.request ? ["Wens", [$("b-req-date").value && niceDate($("b-req-date").value), $("b-req-time").value].filter(Boolean).join(", ")]
@@ -406,7 +429,7 @@ function slotsFor(db, date, dur, loc, now) { return partsFor(db, date, dur, loc,
             _subject: `Nieuwe boeking: ${niceDate(record.date)} ${record.start} – ${parent}`, Soort: "BOEKING", Datum: niceDate(record.date),
             Tijd: `${record.start} – ${toTime(state.start + state.dur)}`, Duur: `${state.dur} minuten`
           }, {
-            Naam: parent, email, Telefoon: phone, Adres: base.address, Stadsdeel: base.deel, Buurt: base.buurt || "-",
+            Naam: parent, email, Telefoon: phone, Adres: base.address, Stad: base.city, Stadsdeel: base.deel, Buurt: base.buurt || "-",
             "Aantal kinderen": state.kids.length, Kinderen: kidsText(base.kids), Opmerkingen: base.notes || "-",
             "Route (Google Maps)": base.lat ? `https://www.google.com/maps/search/?api=1&query=${base.lat},${base.lon}` : "-"
           }));
@@ -436,7 +459,7 @@ function slotsFor(db, date, dur, loc, now) { return partsFor(db, date, dur, loc,
 
   function downloadIcs(b) {
     const d = b.date.replace(/-/g, ""), s = b.start.replace(":", "") + "00", e = toTime(toMin(b.start) + b.dur).replace(":", "") + "00";
-    const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Sint-Team-Almere//NL", "BEGIN:VEVENT", `UID:${b.id}@sintteamalmere.nl`,
+    const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Sint Team Nederland//NL", "BEGIN:VEVENT", `UID:${b.id}@sintteamalmere.nl`,
       `DTSTART;TZID=Europe/Amsterdam:${d}T${s}`, `DTEND;TZID=Europe/Amsterdam:${d}T${e}`, "SUMMARY:Bezoek van Sinterklaas 🎁",
       `LOCATION:${b.address}`, "END:VEVENT", "END:VCALENDAR"].join("\r\n");
     const a = document.createElement("a");
@@ -568,7 +591,7 @@ function slotsFor(db, date, dur, loc, now) { return partsFor(db, date, dur, loc,
             </div>
             <button class="icon-btn" data-del-booking="${x.id}" title="Annuleer">×</button></div>`;
       }).join("");
-      return `<div class="plan-day"><h3><span>${niceDate(date)}</span>${route ? `<a class="btn b-small" href="${route}" target="_blank" rel="noopener">🗺️ Route in Google Maps</a>` : ""}</h3>${rows}</div>`;
+      return `<div class="plan-day"><h3><span>${niceDate(date)} · 📍 ${esc(cityOn(db, date) || "-")}</span>${route ? `<a class="btn b-small" href="${route}" target="_blank" rel="noopener">🗺️ Route in Google Maps</a>` : ""}</h3>${rows}</div>`;
     }).join("");
     list.querySelectorAll("[data-del-booking]").forEach(b => b.addEventListener("click", async () => {
       if (!confirm("Deze boeking annuleren?")) return;
@@ -612,7 +635,7 @@ function slotsFor(db, date, dur, loc, now) { return partsFor(db, date, dur, loc,
     const clash = db.bookings.find(b => b.date === date && toMin(b.start) < toMin(end) && toMin(b.start) + +b.dur > toMin(start));
     if (clash && !confirm(`Let op: er staat al een boeking om ${clash.start} (${clash.parent}). Toch reserveren?`)) return;
     const block = { id: uid(), date, start, end, reason: $("b-bl-reason").value.trim(),
-      ...(blockLoc ? { lat: blockLoc.lat, lon: blockLoc.lon, address: blockLoc.address, deel: blockLoc.deel } : {}) };
+      ...(blockLoc ? { lat: blockLoc.lat, lon: blockLoc.lon, address: blockLoc.address, deel: blockLoc.deel, city: blockLoc.city } : {}) };
     if (!(await adminDo("addBlock", block))) return;
     $("b-bl-err").textContent = ""; $("b-bl-reason").value = ""; $("b-bl-addr").value = ""; blockLoc = null; $("b-bl-addr-ok").textContent = "";
     toast("Tijdvak gereserveerd ⛔"); renderPlan();
@@ -629,12 +652,14 @@ function slotsFor(db, date, dur, loc, now) { return partsFor(db, date, dur, loc,
     $("b-av-list").innerHTML = db.availability.map((a, i) => {
       const first = a.date !== lastDate; lastDate = a.date;
       const auto = partRegion(db, a.date, { ...a, region: "auto" }).region;
+      const city = a.city || "Almere";
       return `<div class="av-day ${first ? "first" : ""}" data-i="${i}">
         <input type="date" value="${a.date}" data-f="date">
+        <select data-f="city" title="Stad op deze dag">${CITIES.map(c => `<option ${c === city ? "selected" : ""}>${c}</option>`).join("")}</select>
         <select data-f="part">${Object.entries(PARTS).map(([k, v]) => `<option value="${k}" ${a.part === k ? "selected" : ""}>${v}</option>`).join("")}</select>
         <input type="time" step="300" value="${a.start}" data-f="start"><input type="time" step="300" value="${a.end}" data-f="end">
-        <select data-f="region"><option value="auto">Automatisch${auto ? ` (nu: ${auto.replace("Almere ", "")})` : ""}</option>
-          ${REGIONS.map(r => `<option value="${r}" ${a.region === r ? "selected" : ""}>${r}</option>`).join("")}</select>
+        ${city === "Almere" ? `<select data-f="region"><option value="auto">Automatisch${auto ? ` (nu: ${auto.replace("Almere ", "")})` : ""}</option>
+          ${REGIONS.map(r => `<option value="${r}" ${a.region === r ? "selected" : ""}>${r}</option>`).join("")}</select>` : `<span class="av-na">hele stad</span>`}
         <button class="icon-btn" title="Verwijder">×</button></div>`;
     }).join("");
     $("b-av-list").querySelectorAll(".av-day").forEach(row => {
@@ -642,6 +667,11 @@ function slotsFor(db, date, dur, loc, now) { return partsFor(db, date, dur, loc,
       row.querySelectorAll("[data-f]").forEach(inp => inp.addEventListener("change", () => {
         db.availability[i][inp.dataset.f] = inp.value;
         if (inp.dataset.f === "part") { [db.availability[i].start, db.availability[i].end] = PART_TIMES[inp.value]; renderSettings(); }
+        if (inp.dataset.f === "city") { // de hele dag gaat naar dezelfde stad
+          const date = db.availability[i].date;
+          db.availability.forEach(a => { if (a.date === date) { a.city = inp.value; if (inp.value !== "Almere") a.region = "auto"; } });
+          renderSettings();
+        }
       }));
       row.querySelector("button").addEventListener("click", () => { db.availability.splice(i, 1); renderSettings(); });
     });
@@ -651,11 +681,12 @@ function slotsFor(db, date, dur, loc, now) { return partsFor(db, date, dur, loc,
     const nextPart = last ? { ochtend: "middag", middag: "avond", avond: "ochtend" }[last.part] || "middag" : "middag";
     const d = last ? parseDate(last.date) : new Date();
     if (last && nextPart === "ochtend") d.setDate(d.getDate() + 1);
-    db.availability.push({ date: dateKey(d), part: nextPart, start: PART_TIMES[nextPart][0], end: PART_TIMES[nextPart][1], region: "auto" });
+    const city = last && nextPart !== "ochtend" ? (last.city || "Almere") : "Almere";
+    db.availability.push({ date: dateKey(d), city, part: nextPart, start: PART_TIMES[nextPart][0], end: PART_TIMES[nextPart][1], region: "auto" });
     renderSettings();
   });
   $("b-av-season").addEventListener("click", () => {
-    if (!confirm("Alle dagdelen terugzetten naar 28 november t/m 5 december (ochtend, middag en avond)? Vergeet daarna niet op Opslaan te klikken.")) return;
+    if (!confirm("Alle dagen terugzetten naar de standaardplanning (1 dec Hoorn, 2 dec Amsterdam, 3 dec Lelystad, 4 en 5 dec Almere)? Vergeet daarna niet op Opslaan te klikken.")) return;
     db.availability = defaultAvailability(seasonInfo(nowInfo())); renderSettings();
   });
   $("b-save-settings").addEventListener("click", async () => {

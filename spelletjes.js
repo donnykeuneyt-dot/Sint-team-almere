@@ -1,4 +1,4 @@
-/* Sint-Team-Almere — spelletjes */
+/* Sint Team Nederland — spelletjes */
 
 /* Record opslaan in de browser (werkt niet overal, dus voorzichtig) */
 const store = {
@@ -72,7 +72,7 @@ const shuffle = arr => {
     return TYPES[0];
   };
 
-  // Achtergrond: daken van Almere bij nacht
+  // Achtergrond: daken bij nacht
   const stars = Array.from({ length: 40 }, () => ({ x: Math.random() * W, y: Math.random() * H * 0.55, r: Math.random() * 1.6 + 0.4 }));
   const roofs = [];
   for (let x = -20; x < W + 40; ) {
@@ -289,7 +289,7 @@ const shuffle = arr => {
       card.dataset.sym = sym;
       card.setAttribute("aria-label", "Verborgen kaartje");
       card.style.animationDelay = i * 0.04 + "s";
-      card.innerHTML = `<span class="mem-inner"><span class="mem-front"><img src="logo.png" alt=""></span><span class="mem-back">${sym}</span></span>`;
+      card.innerHTML = `<span class="mem-inner"><span class="mem-front"><img src="logo-${window.STA_SEASON || "sinterklaas"}.png" alt=""></span><span class="mem-back">${sym}</span></span>`;
       card.addEventListener("click", () => flip(card));
       grid.appendChild(card);
     });
