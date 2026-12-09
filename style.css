@@ -1344,3 +1344,8 @@ html[data-season="zomer"] .daken-moon { width: 90px; height: 90px; background: r
 .b-testcode form label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .b-testcode input { flex: 1; text-align: center; letter-spacing: .3em; font-weight: 800; }
 .b-test-banner { background: var(--goud-licht); color: var(--rood-donker); border-radius: 14px; padding: .8rem 1rem; margin-bottom: 1.2rem; font-size: .95rem; }
+
+.b-quick { margin-top: .9rem; padding-top: .8rem; border-top: 1px dashed rgba(0,0,0,.15); }
+.b-quick-row { display: flex; gap: .5rem; margin-top: .5rem; flex-wrap: wrap; }
+.b-quick-row input { flex: 1 1 200px; }
+.b-quick-msg { margin: .5rem 0 0; font-weight: 700; }

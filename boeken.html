@@ -42,7 +42,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=9">
+  <link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 
@@ -207,7 +207,16 @@
 
       <!-- Boeken -->
       <div class="b-card b-flow reveal zoom">
-        <div class="b-test-banner" id="b-test-banner" hidden>🧪 <b>Testmodus</b>: deze boeking houdt geen echte tijd bezet. De mails krijgen [TEST] in het onderwerp, zodat je ziet wat ouders ontvangen.</div>
+        <div class="b-test-banner" id="b-test-banner" hidden>🧪 <b>Testmodus</b>: deze boeking houdt geen echte tijd bezet. De mails krijgen [TEST] in het onderwerp, zodat je ziet wat ouders ontvangen.
+          <form class="b-quick" id="b-quick" autocomplete="on">
+            <b>⚡ Snelle test</b> – alleen je e-mail invullen, de rest vullen we zelf in:
+            <div class="b-quick-row">
+              <input type="email" id="b-quick-email" placeholder="jouw@email.nl" required>
+              <button type="submit" class="btn" id="b-quick-book">📧 Stuur testmail</button>
+            </div>
+            <p class="b-quick-msg" id="b-quick-msg"></p>
+          </form>
+        </div>
         <div class="b-steps" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
 
         <section class="b-step active" data-step="1">
@@ -419,8 +428,8 @@
   <div class="confetti-layer" id="confetti" aria-hidden="true"></div>
   <button class="to-top" aria-label="Terug naar boven">↑</button>
 
-  <script src="script.js?v=9"></script>
-  <script src="login.js?v=9"></script>
-  <script src="boeken.js?v=9"></script>
+  <script src="script.js?v=10"></script>
+  <script src="login.js?v=10"></script>
+  <script src="boeken.js?v=10"></script>
 </body>
 </html>

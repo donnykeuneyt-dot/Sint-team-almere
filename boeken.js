@@ -500,6 +500,34 @@ function slotsFor(db, date, dur, loc, now) { return partsFor(db, date, dur, loc,
     goto(1);
     window.staConfetti && window.staConfetti(40);
   });
+  /* Snelle test: alleen een e-mailadres, de rest is voorbeelddata */
+  $("b-quick").addEventListener("submit", async e => {
+    e.preventDefault();
+    const email = $("b-quick-email").value.trim(), msg = $("b-quick-msg"), btn = $("b-quick-book");
+    if (!/^\S+@\S+\.\S+$/.test(email)) { msg.textContent = "Vul een geldig e-mailadres in."; return; }
+    btn.disabled = true; msg.textContent = "Versturen…";
+    const loc = { address: "Stadhuisplein 1, 1315HR Almere", city: "Almere", deel: "Almere Stad", buurt: "Centrum Almere Stad", wijk: "Almere Stad", lat: 52.3709, lon: 5.2214 };
+    const base = { parent: "Test Ouder", email, phone: "0612345678", notes: "Dit is een snelle testboeking.",
+      kids: [{ name: "Emma", age: "6", proud: "Ze kan fietsen zonder zijwieltjes", better: "Beter opruimen" }, { name: "Daan", age: "4", proud: "Hij helpt goed met koken", better: "" }], ...loc };
+    // eerste vrije tijd op een Almere-dag
+    let date = null, start = null;
+    for (const d of [...new Set(db.availability.filter(a => (a.city || "Almere") === "Almere").map(a => a.date))].sort()) {
+      const sl = slotsFor(db, d, 30, loc, nowInfo()); if (sl.length) { date = d; start = sl[0].start; break; }
+    }
+    try {
+      let res;
+      if (date) res = await api({ action: "book", testCode, record: { id: uid(), created: new Date().toISOString(), date, start: toTime(start), dur: 30, ...base } });
+      if (!res || (!res.ok && /september/.test(res.error || ""))) {
+        // oud script op Google? dan in elk geval een aanvraag-mail testen
+        const res2 = await api({ action: "request", testCode, record: { id: uid(), created: new Date().toISOString(), type: "Huisbezoek", length: "30 minuten", wishDate: "", wishTime: "", ...base } });
+        if (!res2.ok) throw new Error(res2.error || "fout");
+        msg.textContent = "⚠️ Een boeking lukte niet (Google draait nog een oude versie van Code.gs). Wel een AANVRAAG verstuurd: kijk in je mailbox (" + email + ")." + (res2.mailError ? " Mailfout: " + res2.mailError : "");
+      } else if (!res.ok) throw new Error(res.error || "fout");
+      else msg.textContent = res.mailError ? "Boeking opgeslagen, maar de mail lukte niet: " + res.mailError
+        : "✅ Verstuurd! Kijk in je mailbox (" + email + ") – ook even in Spam. Onderwerp begint met [TEST].";
+    } catch (err) { msg.textContent = "❌ " + (err && err.message || err); }
+    btn.disabled = false;
+  });
   function showOffline(err) {
     root.classList.add("offline");
     const d = $("b-offline-detail");
