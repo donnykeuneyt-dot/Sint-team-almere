@@ -186,6 +186,15 @@
           <div><b id="b-cd-s">00</b><small>sec</small></div>
         </div>
         <p class="b-closed-more">Een vraag, of wil je iets bijzonders aanvragen? <a href="./#contact">Stuur ons een bericht</a>.</p>
+        <details class="b-testcode">
+          <summary>Testcode voor het team</summary>
+          <form id="b-test-form" autocomplete="off">
+            <label for="b-test-input">Testcode</label>
+            <input id="b-test-input" inputmode="numeric" maxlength="8" placeholder="Code">
+            <button class="btn b-small" type="submit">Naar binnen</button>
+          </form>
+          <p class="b-error" id="b-test-err"></p>
+        </details>
       </div>
 
       <!-- Geen verbinding -->
@@ -196,6 +205,7 @@
 
       <!-- Boeken -->
       <div class="b-card b-flow reveal zoom">
+        <div class="b-test-banner" id="b-test-banner" hidden>🧪 <b>Testmodus</b>: deze boeking houdt geen echte tijd bezet. De mails krijgen [TEST] in het onderwerp, zodat je ziet wat ouders ontvangen.</div>
         <div class="b-steps" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
 
         <section class="b-step active" data-step="1">

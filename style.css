@@ -1335,3 +1335,12 @@ html[data-season="zomer"] .daken-moon { width: 90px; height: 90px; background: r
   .fall-layer, .boat, .daken-rider, .daken-piet { display: none; }
   .intro, .wipe { display: none !important; }
 }
+
+/* Testcode voor het team op de gesloten boekingspagina */
+.b-testcode { margin: 1.6rem auto 0; max-width: 360px; text-align: left; }
+.b-testcode summary { cursor: pointer; color: var(--tekst-licht); font-size: .9rem; text-align: center; list-style: none; }
+.b-testcode summary::-webkit-details-marker { display: none; }
+.b-testcode form { display: flex; gap: .5rem; align-items: center; margin-top: .8rem; }
+.b-testcode form label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.b-testcode input { flex: 1; text-align: center; letter-spacing: .3em; font-weight: 800; }
+.b-test-banner { background: var(--goud-licht); color: var(--rood-donker); border-radius: 14px; padding: .8rem 1rem; margin-bottom: 1.2rem; font-size: .95rem; }

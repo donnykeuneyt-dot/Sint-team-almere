@@ -10,6 +10,7 @@
 const API_URL = "https://script.google.com/macros/s/AKfycbyR_lFo8HzFeK9_iOtAU6tfNHT7gUZhikNCMwx_EtGJdX6ty6XcGAkD1cw_dJ0UZgd8VA/exec";
 const FORMSPREE_URL = "https://formspree.io/f/mrbnkbgd";
 const LOCAL_PIN = "1234";                 // alleen voor de testmodus
+const TEST_CODE = "0108";                 // testcode: boeken uitproberen terwijl het nog dicht is (leeg = uit)
 const STORE_KEY = "sta-boekingen-v4";
 
 
@@ -412,7 +413,7 @@ function slotsFor(db, date, dur, loc, now) { return partsFor(db, date, dur, loc,
 
     try {
       if (LIVE) {
-        const res = await api({ action: state.request ? "request" : "book", record });
+        const res = await api({ action: state.request ? "request" : "book", record, testCode });
         ok = res.ok; taken = res.error === "taken";
         if (!ok && !taken) throw new Error(res.error || "fout");
       } else {
@@ -446,11 +447,13 @@ function slotsFor(db, date, dur, loc, now) { return partsFor(db, date, dur, loc,
       toast("Oei, dit tijdstip is net door iemand anders geboekt. Kies een ander moment.");
       await loadPublic(); state.start = null; goto(4); return;
     }
-    $("b-done-title").textContent = state.request ? "Aanvraag verstuurd!" : "Het bezoek is geboekt!";
+    $("b-done-title").textContent = (testCode ? "🧪 Test: " : "") + (state.request ? "Aanvraag verstuurd!" : "Het bezoek is geboekt!");
     $("b-done-text").textContent = state.request
       ? "We nemen zo snel mogelijk contact met jullie op om het bezoek in te plannen."
       : `De Sint komt op ${niceDate(record.date)} om ${record.start} uur bij jullie langs. Tot dan!`;
-    $("b-mail-status").textContent = LIVE ? "Je krijgt ook een bevestiging per e-mail." : "";
+    $("b-mail-status").textContent = testCode
+      ? `Kijk in de mailbox van ${record.email}: daar staat de bevestiging die ouders krijgen (met [TEST] in het onderwerp). Het team krijgt ook een mail.`
+      : (LIVE ? "Je krijgt ook een bevestiging per e-mail." : "");
     $("b-ics").hidden = state.request;
     $("b-ics").onclick = () => downloadIcs(record);
     goto(6);
@@ -470,7 +473,21 @@ function slotsFor(db, date, dur, loc, now) { return partsFor(db, date, dur, loc,
 
   /* =========================================================
      GESLOTEN: boeken kan pas vanaf 1 september
+     (met de testcode kan het team het toch uitproberen)
      ========================================================= */
+  let testCode = null;
+  $("b-test-form").addEventListener("submit", async e => {
+    e.preventDefault();
+    const v = $("b-test-input").value.trim();
+    if (!TEST_CODE || v !== TEST_CODE) { $("b-test-err").textContent = "Deze code klopt niet."; return; }
+    testCode = v;
+    $("b-test-err").textContent = "";
+    root.classList.remove("closed");
+    $("b-test-banner").hidden = false;
+    try { await loadPublic(); } catch { root.classList.add("offline"); return; }
+    goto(1);
+    window.staConfetti && window.staConfetti(40);
+  });
   function showClosed(season) {
     root.classList.add("closed");
     const opens = parseDate(season.opens);
