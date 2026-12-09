@@ -7,7 +7,7 @@
      worden dan alleen in de eigen browser bewaard en de mail
      gaat via Formspree.
    ========================================================= */
-const API_URL = "https://script.google.com/macros/s/AKfycbyR_lFo8HzFeK9_iOtAU6tfNHT7gUZhikNCMwx_EtGJdX6ty6XcGAkD1cw_dJ0UZgd8VA/exec";
+const API_URL = "https://script.google.com/macros/s/AKfycbzQK125GxI5ZfVrGhndNiUJMORdXUxpCBjYs_D3dWuBAJ85I9ehkBlPy15Lw5piB7-dWw/exec";
 const FORMSPREE_URL = "https://formspree.io/f/mrbnkbgd";
 const LOCAL_PIN = "1234";                 // alleen voor de testmodus
 const TEST_CODE = "0108";                 // testcode: boeken uitproberen terwijl het nog dicht is (leeg = uit)
