@@ -42,7 +42,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 
@@ -201,6 +201,8 @@
       <div class="b-card b-offline">
         <h2>Even geen verbinding 😕</h2>
         <p>De agenda kon niet worden geladen. Probeer het over een paar minuten opnieuw, of <a href="./#contact">stuur ons een bericht</a>.</p>
+        <p class="b-error" id="b-offline-detail" hidden></p>
+        <p><button type="button" class="btn" onclick="location.reload()">↻ Opnieuw proberen</button></p>
       </div>
 
       <!-- Boeken -->
@@ -417,8 +419,8 @@
   <div class="confetti-layer" id="confetti" aria-hidden="true"></div>
   <button class="to-top" aria-label="Terug naar boven">↑</button>
 
-  <script src="script.js"></script>
-  <script src="login.js"></script>
-  <script src="boeken.js"></script>
+  <script src="script.js?v=9"></script>
+  <script src="login.js?v=9"></script>
+  <script src="boeken.js?v=9"></script>
 </body>
 </html>

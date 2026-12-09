@@ -161,8 +161,12 @@ function slotsFor(db, date, dur, loc, now) { return partsFor(db, date, dur, loc,
 
   async function api(body) {
     // text/plain voorkomt een extra controle-verzoek; Google Apps Script leest de JSON gewoon
-    const res = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
-    return res.json();
+    let res;
+    try { res = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) }); }
+    catch { throw new Error("Apps Script niet bereikbaar (geen verbinding)."); }
+    const text = await res.text();
+    try { return JSON.parse(text); }
+    catch { throw new Error("Apps Script gaf een foutpagina terug (status " + res.status + "). Kijk in Apps Script bij Uitvoeringen wat er misging."); }
   }
   function localLoad() {
     let d = null;
@@ -179,8 +183,13 @@ function slotsFor(db, date, dur, loc, now) { return partsFor(db, date, dur, loc,
   }
   async function loadPublic() {
     if (!LIVE) { db = localLoad(); if (ensureSeason()) localSave(); return; }
-    const res = await fetch(API_URL + "?action=public", { cache: "no-store" });
-    const data = await res.json();
+    let res, text;
+    try { res = await fetch(API_URL + "?action=public", { cache: "no-store" }); text = await res.text(); }
+    catch (e) { throw new Error("Het boekingssysteem (Google Apps Script) is niet bereikbaar. Controleer bij Implementaties beheren of 'Wie heeft toegang' op 'Iedereen' staat en of de link in boeken.js (API_URL) klopt."); }
+    let data;
+    try { data = JSON.parse(text); }
+    catch { throw new Error("Google stuurde geen agenda terug maar een webpagina (status " + res.status + "). Meestal staat 'Wie heeft toegang' niet op 'Iedereen', of hoort er een nieuwe link in API_URL."); }
+    if (data.ok === false || data.error) throw new Error("Fout in Code.gs: " + (data.error || "onbekend"));
     db = { settings: data.settings, availability: data.availability, bookings: data.bookings, blocks: data.blocks, requests: [] };
   }
 
@@ -402,7 +411,7 @@ function slotsFor(db, date, dur, loc, now) { return partsFor(db, date, dur, loc,
     $("b-p-err").textContent = "";
     const btn = $("b-submit"); btn.disabled = true; btn.textContent = "Versturen…";
     const base = { parent, email, phone, notes: $("b-p-notes").value.trim(), kids: state.kids.map(k => ({ ...k })), ...state.loc };
-    let record, ok = false, taken = false;
+    let record, ok = false, taken = false, mailError = "";
 
     if (state.request) {
       record = { id: uid(), created: new Date().toISOString(), type: $("b-req-type").value, length: $("b-req-length").value,
@@ -414,7 +423,7 @@ function slotsFor(db, date, dur, loc, now) { return partsFor(db, date, dur, loc,
     try {
       if (LIVE) {
         const res = await api({ action: state.request ? "request" : "book", record, testCode });
-        ok = res.ok; taken = res.error === "taken";
+        ok = res.ok; taken = res.error === "taken"; mailError = res.mailError || "";
         if (!ok && !taken) throw new Error(res.error || "fout");
       } else {
         if (!state.request) {
@@ -437,9 +446,10 @@ function slotsFor(db, date, dur, loc, now) { return partsFor(db, date, dur, loc,
           ok = true; // opgeslagen; mailstatus staat hieronder apart
         }
       }
-    } catch {
+    } catch (err) {
       btn.disabled = false; btn.textContent = "🎁 Verstuur";
-      $("b-p-err").textContent = "Er ging iets mis met versturen. Probeer het zo nog eens, of neem contact met ons op.";
+      $("b-p-err").textContent = "Er ging iets mis met versturen. Probeer het zo nog eens, of neem contact met ons op."
+        + (testCode ? " 🧪 Voor het team: " + (err && err.message || err) : "");
       return;
     }
     btn.disabled = false; btn.textContent = "🎁 Verstuur";
@@ -451,7 +461,9 @@ function slotsFor(db, date, dur, loc, now) { return partsFor(db, date, dur, loc,
     $("b-done-text").textContent = state.request
       ? "We nemen zo snel mogelijk contact met jullie op om het bezoek in te plannen."
       : `De Sint komt op ${niceDate(record.date)} om ${record.start} uur bij jullie langs. Tot dan!`;
-    $("b-mail-status").textContent = testCode
+    $("b-mail-status").textContent = testCode && mailError
+      ? `De boeking staat in de spreadsheet, maar de mail lukte niet: ${mailError}`
+      : testCode
       ? `Kijk in de mailbox van ${record.email}: daar staat de bevestiging die ouders krijgen (met [TEST] in het onderwerp). Het team krijgt ook een mail.`
       : (LIVE ? "Je krijgt ook een bevestiging per e-mail." : "");
     $("b-ics").hidden = state.request;
@@ -484,10 +496,15 @@ function slotsFor(db, date, dur, loc, now) { return partsFor(db, date, dur, loc,
     $("b-test-err").textContent = "";
     root.classList.remove("closed");
     $("b-test-banner").hidden = false;
-    try { await loadPublic(); } catch { root.classList.add("offline"); return; }
+    try { await loadPublic(); } catch (err) { showOffline(err); return; }
     goto(1);
     window.staConfetti && window.staConfetti(40);
   });
+  function showOffline(err) {
+    root.classList.add("offline");
+    const d = $("b-offline-detail");
+    if (d && testCode) { d.hidden = false; d.textContent = "🧪 Voor het team: " + (err && err.message || err); }
+  }
   function showClosed(season) {
     root.classList.add("closed");
     const opens = parseDate(season.opens);
@@ -744,6 +761,6 @@ function slotsFor(db, date, dur, loc, now) { return partsFor(db, date, dur, loc,
     // nog dicht? dan meteen de melding tonen, zonder de agenda op te halen
     if (!season.open) { showClosed(season); return; }
     try { await loadPublic(); }
-    catch { root.classList.add("offline"); }
+    catch (err) { showOffline(err); }
   })();
 })();
